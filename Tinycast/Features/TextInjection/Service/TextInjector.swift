@@ -441,7 +441,7 @@ final class TextInjector {
             text.count <= 100
             && !text.contains("\n")
             && !text.contains("\r")
-        if isShortSingleLine {
+        if text.isEmpty || (keywordLength == 0 && isShortSingleLine) {
             return await deliverUsingUnicodeEvents(
                 text,
                 keywordLength: keywordLength,
@@ -450,6 +450,7 @@ final class TextInjector {
         }
 
         guard let lease = beginTemporaryPasteboardLease(text) else {
+            guard keywordLength == 0 else { return false }
             return await deliverUsingUnicodeEvents(
                 text,
                 keywordLength: keywordLength,

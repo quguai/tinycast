@@ -192,11 +192,11 @@ Keywords never expand in Tinycast's own search field or in Settings. A keyword t
 
 Tinycast first tries a single replacement through Accessibility, then checks that it worked.
 
-Some apps, like Chrome, VS Code, Slack and other Electron apps, don't support that properly, so
-Tinycast types the text instead. Short, single-line expansions of up to 100 characters are typed as
-keystrokes.
+When an app needs keyboard events, Tinycast replaces a typed keyword by deleting it and pasting
+the whole expansion. Snippets invoked from the launcher or a shortcut use keystrokes for short,
+single-line text of up to 100 characters and a temporary paste for longer or multiline text.
 
-Longer or multi-line text is pasted using the clipboard for a moment. Tinycast saves your clipboard,
+For a temporary paste, Tinycast saves your clipboard,
 pastes only the snippet text, then restores your clipboard exactly. If you copied something new in
 the meantime, Tinycast keeps your new copy. None of this appears in your
 [clipboard history](/docs/features/clipboard).
