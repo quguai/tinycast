@@ -1,0 +1,33 @@
+name: Fork test beta
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  beta:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    env:
+      VERSION: 0.1.0-beta.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build Apple silicon test app
+        run: |
+          xcodebuild -quiet -project Tinycast.xcodeproj -scheme Tinycast -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/TinycastBuild" \
+            ARCHS=arm64 CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual \
+            PRODUCT_NAME="Tinycast Beta" TINYCAST_BUNDLE_IDENTIFIER=com.quguai.tinycast.beta \
+            TINYCAST_URL_SCHEME=tinycast-quguai-beta \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build
+      - name: Verify and publish test archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          app="$RUNNER_TEMP/TinycastBuild/Build/Products/Release/Tinycast Beta.app"
+          codesign --verify --deep --strict "$app"
+          archive="Tinycast-$VERSION-arm64.zip"
+          ditto -c -k --keepParent --sequesterRsrc "$app" "$archive"
+          gh release create "v$VERSION" "$archive" --prerelease --target "$GITHUB_SHA" \
+            --title "Tinycast $VERSION (Apple silicon)" \
+            --notes "Fork test build for keyword snippet expansion in browser terminals. Ad-hoc signed and not notarized by Apple."
